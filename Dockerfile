@@ -1,4 +1,4 @@
-FROM scaleway/cli:2 as upstream
+FROM scaleway/cli:v2.62.0 AS upstream
 
 FROM alpine:3.17
 
