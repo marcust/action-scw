@@ -18,8 +18,11 @@ if [ -n "${SCW_REGION}" ]; then
   export SCW_DEFAULT_REGION="${SCW_REGION}"
 fi
 
-# Run and preserve output for consumption by downstream actions
-/scw "$@" >"${GITHUB_WORKSPACE}/scw.output"
+# Run and preserve output for consumption by downstream actions. Keep the exit code but
+# still print what scw wrote: under `set -e` a failing call used to hide its stdout.
+rc=0
+/scw "$@" >"${GITHUB_WORKSPACE}/scw.output" || rc=$?
 
 # Write output to STDOUT
 cat "${GITHUB_WORKSPACE}/scw.output"
+exit "$rc"
