@@ -6,13 +6,13 @@ This action enables you to interact with [Scaleway](https://www.scaleway.com/) s
 
 1. Configure the action with the 4 required environments variables
 2. Pass the command to execute using `scw`
-3. Every step invoking this action writes the stdout to `${GITHUB_WORKSPACE}/scw.output`. You can then use this file in later steps. Please note that subsequent calls to this action will overwrite this file, so you might want to copy it to another file if you'll still need it later.
+3. Every step invoking this action writes the stdout to `${GITHUB_WORKSPACE}/scw.output`. You can then use this file in later steps. Please note that subsequent calls to this action will overwrite this file, so you might want to copy it to another file if you'll still need it later. The file lands in the checkout: if a command prints secrets (e.g. `iam api-key create`), delete it before any step that commits, caches or uploads the workspace. The step's exit code is the `scw` exit code; stdout is printed either way.
 
 Here's an example which starts a `DEV1-S` instance in the `fr-par-1` region:
 
 ```yaml
     - name: Create a new instance
-        uses: jawher/action-scw@v2.6.2
+        uses: marcust/action-scw@master
         env:
           SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
           SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
@@ -22,13 +22,13 @@ Here's an example which starts a `DEV1-S` instance in the `fr-par-1` region:
           args: instance server create image=ubuntu_bionic type=DEV1-S name=workhorse tags.0=temp tags.1=workhorse --wait -o=json
 
       - name: Get instance id and expose it in INSTANCE_ID env var
-        run: echo ::set-env name=INSTANCE_ID::$(cat "${GITHUB_WORKSPACE}/scw.output" | jq -r '.id')
+        run: echo "INSTANCE_ID=$(jq -r '.id' "${GITHUB_WORKSPACE}/scw.output")" >> "$GITHUB_ENV"
 
       - name: Do something with the instance
         run: ...
 
       - name: Delete instance
-        uses: jawher/action-scw@v2.6.2
+        uses: marcust/action-scw@master
         env:
           SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
           SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
@@ -56,7 +56,7 @@ We provide defaults for the following, these may also be overridden:
 This action uses the following versioning scheme:
 
 ```
-jawher/action-scw@v{M.m.p}-{a}
+marcust/action-scw@v{M.m.p}-{a}
 ```
 
 Where:
